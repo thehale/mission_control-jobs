@@ -3,11 +3,17 @@ module MissionControl::Jobs::NotFoundRedirections
 
   included do
     rescue_from(ActiveJob::Errors::JobNotFoundError) do |error|
-      redirect_to best_location_for_job_relation(error.job_relation), alert: error.message
+      respond_to do |format|
+        format.json { render json: { error: error.message }, status: :not_found }
+        format.any { redirect_to best_location_for_job_relation(error.job_relation), alert: error.message }
+      end
     end
 
     rescue_from(MissionControl::Jobs::Errors::ResourceNotFound) do |error|
-      redirect_to best_location_for_resource_not_found_error(error), alert: error.message
+      respond_to do |format|
+        format.json { render json: { error: error.message }, status: :not_found }
+        format.any { redirect_to best_location_for_resource_not_found_error(error), alert: error.message }
+      end
     end
   end
 
