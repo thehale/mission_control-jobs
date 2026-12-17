@@ -3,7 +3,11 @@ class MissionControl::Jobs::RetriesController < MissionControl::Jobs::Applicatio
 
   def create
     @job.retry
-    redirect_to application_jobs_url(@application, :failed, **jobs_filter_param), notice: "Retried job with id #{@job.job_id}"
+
+    respond_to do |format|
+      format.json { head :no_content }
+      format.any { redirect_to application_jobs_url(@application, :failed, **jobs_filter_param), notice: "Retried job with id #{@job.job_id}" }
+    end
   end
 
   private
